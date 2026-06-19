@@ -12,7 +12,7 @@ export default function Register() {
   const onSubmit = (e) => {
     e.preventDefault()
     setError('')
-    const res = register({ name, email, password })
+    const res = register({ name, identifier: email, password })
     if (!res.ok) setError(res.message)
   }
 
