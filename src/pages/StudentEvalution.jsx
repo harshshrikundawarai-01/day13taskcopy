@@ -1,4 +1,3 @@
-import React from 'react'
 
 export default function StudentEvalution({ evaluation, candidateName, candidateRole, onRetry }) {
   if (!evaluation) return null;

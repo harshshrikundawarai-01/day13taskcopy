@@ -11,7 +11,7 @@ function AuthGate() {
 
   useEffect(() => {
     if (!user) {
-      setView('dashboard')
+      setTimeout(() => setView('dashboard'), 0)
     }
   }, [user])
 

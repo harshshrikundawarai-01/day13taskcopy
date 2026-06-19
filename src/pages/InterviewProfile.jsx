@@ -2,7 +2,7 @@ import { useContext, useMemo, useState } from 'react'
 import { AuthContext } from '../context/AuthContext'
 import StudentEvalution from './StudentEvalution'
 
-const GROQ_API_KEY = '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'
+const GROQ_API_KEY = import.meta.env.VITE_GROQ_API_KEY
 
 function safeJsonParse(raw) {
   try {
@@ -34,9 +34,6 @@ export default function InterviewProfile() {
   const [experience, setExperience] = useState('')
   const [jobDescription, setJobDescription] = useState('')
 
-  const [resumeFile, setResumeFile] = useState(null)
-  const [resumePreviewName, setResumePreviewName] = useState('')
-
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   
@@ -49,25 +46,6 @@ export default function InterviewProfile() {
   const [evaluating, setEvaluating] = useState(false)
 
   const name = useMemo(() => user?.name || '', [user])
-
-  const onResumeChange = (e) => {
-    const f = e.target.files?.[0] || null
-    setResumeFile(f)
-    setResumePreviewName(f ? f.name : '')
-  }
-
-  const readResumeAsText = async () => {
-    if (!resumeFile) return { ok: false, text: '' }
-    try {
-      const buf = await resumeFile.arrayBuffer()
-      const bytes = new Uint8Array(buf)
-      const str = String.fromCharCode(...bytes.slice(0, Math.min(bytes.length, 200000)))
-      const printable = str.replace(/\s/g, '').match(/[ -~]/g)
-      const printableRatio = printable ? printable.length / Math.max(1, str.length) : 0
-      if (printableRatio > 0.4) return { ok: true, text: str.slice(0, 12000) }
-    } catch { }
-    return { ok: false, text: '' }
-  }
 
   const buildPrompt = ({ name, role, skills, experience, jobDescription }) => {
     return `You are an expert interview coach.
@@ -399,10 +377,6 @@ Return strictly JSON in the following format:
           <div className="form-group">
             <label>Job Description (Optional Context)</label>
             <textarea value={jobDescription} onChange={(e) => setJobDescription(e.target.value)} placeholder="Paste the target job description to heavily tailor the questions..."></textarea>
-          </div>
-          <div className="form-group">
-            <label>Resume Upload (Optional)</label>
-            <input type="file" accept=".pdf,.doc,.docx" onChange={onResumeChange} />
           </div>
 
           {error && <div className="alert alert-error">{error}</div>}
